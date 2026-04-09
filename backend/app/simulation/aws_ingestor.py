@@ -4,6 +4,12 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+def extract_iam_users(iam_client=None) -> list[dict]:
+    """Helper to fetch IAM users, extracted for unit testing."""
+    if iam_client is None:
+        iam_client = boto3.client("iam")
+    return iam_client.list_users()["Users"]
+
 def fetch_live_aws_iam_data() -> dict:
     """Fetch live IAM data from the configured AWS account using boto3."""
     logger.info("Initializing boto3 IAM client...")
@@ -24,7 +30,7 @@ def fetch_live_aws_iam_data() -> dict:
     # Get users
     try:
         logger.info("Fetching AWS IAM Users...")
-        users = iam.list_users()["Users"]
+        users = extract_iam_users(iam)
         
         for user in users:
             username = user["UserName"]
