@@ -8,7 +8,13 @@ def extract_iam_users(iam_client=None) -> list[dict]:
     """Helper to fetch IAM users, extracted for unit testing."""
     if iam_client is None:
         iam_client = boto3.client("iam")
-    return iam_client.list_users()["Users"]
+
+    # Use paginator to handle accounts with > 100 users
+    paginator = iam_client.get_paginator('list_users')
+    users = []
+    for response in paginator.paginate():
+        users.extend(response["Users"])
+    return users
 
 def fetch_live_aws_iam_data() -> dict:
     """Fetch live IAM data from the configured AWS account using boto3."""
